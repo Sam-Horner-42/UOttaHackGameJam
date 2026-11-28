@@ -1,3 +1,8 @@
 [gd_scene format=3 uid="uid://dy7prv6c6llbp"]
 
+[ext_resource type="PackedScene" uid="uid://dg1430vlj1i1j" path="res://Scenes/coal.tscn" id="1_jjgbg"]
+
 [node name="Main" type="Node" unique_id=1847757656]
+
+[node name="Coal" parent="." unique_id=460765562 instance=ExtResource("1_jjgbg")]
+position = Vector2(474, 235)
