@@ -13,11 +13,12 @@
 [ext_resource type="Texture2D" uid="uid://2um6t60sbjr8" path="res://Assets/Burn.png" id="9_d1ilt"]
 [ext_resource type="Script" uid="uid://467pt20u3w58" path="res://Scenes/crosshair.gd" id="13_jkdf5"]
 [ext_resource type="Texture2D" uid="uid://dhpdcbmcc2a0d" path="res://Assets/Wreath.png" id="14_wsu2k"]
+[ext_resource type="PackedScene" path="res://Scenes/cold_overlay.tscn" id="15_cold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5bj57"]
 bg_color = Color(0.74491835, 0, 0.024215158, 1)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_6iyac"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_fdnlq"]
 atlas = ExtResource("4_hptm8")
 region = Rect2(0, 0, 143, 256)
 
@@ -89,10 +90,6 @@ script = ExtResource("2_8gbba")
 offset_right = 1.0
 offset_bottom = 50.0
 
-[node name="WarmthLabel" type="Label" parent="UI/Stats" unique_id=608725057]
-layout_mode = 2
-text = "Total Warmth: "
-
 [node name="ProfitsLabel" type="Label" parent="UI/Stats" unique_id=1362349107]
 layout_mode = 2
 text = "Scrooge's Profits: "
@@ -103,10 +100,10 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -155.0
-offset_top = -46.0
-offset_right = 25.0
-offset_bottom = 172.33337
+offset_left = -166.0
+offset_top = 46.0
+offset_right = 14.0
+offset_bottom = 302.0
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
@@ -114,8 +111,8 @@ max_value = 117.64705882352942
 step = 0.0
 value = 117.64705882352942
 fill_mode = 3
-texture_under = SubResource("AtlasTexture_6iyac")
-texture_progress = SubResource("AtlasTexture_6iyac")
+texture_under = SubResource("AtlasTexture_fdnlq")
+texture_progress = SubResource("AtlasTexture_fdnlq")
 tint_under = Color(0.2, 0.2, 0.25, 0.45)
 script = ExtResource("4_fire")
 
@@ -164,6 +161,8 @@ offset_right = 200.0
 offset_bottom = 100.0
 grow_vertical = 2
 script = ExtResource("5_kry3j")
+
+[node name="ColdOverlay" parent="." instance=ExtResource("15_cold")]
 
 [node name="Crosshair" type="CanvasLayer" parent="." unique_id=1410298546]
 layer = 20
