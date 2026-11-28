@@ -31,8 +31,8 @@ var money: int = 0:
 		money = value
 		money_changed.emit(money)
 
-## Scrooge's profits. Can go negative.
-var profits: int = 0:
+## Scrooge's profits. If negative then you lose.
+var profits: int = 100:
 	set(value):
 		profits = value
 		profits_changed.emit(profits)
@@ -49,7 +49,8 @@ var warmth: float = MAX_WARMTH:
 var playing: bool = true
 
 func _process(delta: float) -> void:
-	pass
+	if playing and warmth > 0.0:
+		warmth -= COLD_RATE * delta
 
 ## Sends [param gift] along: Scrooge earns its value, the player loses warmth.
 func send_gift(gift: GiftData) -> void:

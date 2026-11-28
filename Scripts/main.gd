@@ -26,7 +26,8 @@ func next_gift() -> void:
 		return
 	current_gift = GIFT_SCENE.instantiate()
 	current_gift.gift = gift_types.pick_random()
-	current_gift.position = get_viewport().get_visible_rect().size / 2
+	var screen := get_viewport().get_visible_rect().size
+	current_gift.position = Vector2(screen.x / 2, screen.y / 1.5)
 	current_gift.unwrapped.connect(_on_gift_unwrapped)
 	add_child(current_gift)
 	ui.set_buttons_enabled(false)  # can't act on a gift until it's opened
