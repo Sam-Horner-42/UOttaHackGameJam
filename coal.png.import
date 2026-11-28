@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnm87oie54x77"
-path="res://.godot/imported/coal.png-71969f664934af4398345ded895ecd67.ctex"
+path="res://.godot/imported/coal.png-40728ee98d942261b024f9374a302f33.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UOttaHackGameJam/coal.png"
-dest_files=["res://.godot/imported/coal.png-71969f664934af4398345ded895ecd67.ctex"]
+source_file="res://coal.png"
+dest_files=["res://.godot/imported/coal.png-40728ee98d942261b024f9374a302f33.ctex"]
 
 [params]
 
