@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://cji5r40q6w7r3" path="res://Assets/background-smaller.jpeg" id="2_jjvhh"]
 [ext_resource type="Texture2D" uid="uid://ei53b7g2pu5w" path="res://Assets/Envelope.png" id="5_21xkr"]
 [ext_resource type="Script" uid="uid://ggxesp3btub" path="res://Scripts/profit_graph.gd" id="5_kry3j"]
+[ext_resource type="Texture2D" uid="uid://d3gby2yivt33l" path="res://Assets/Steal.png" id="6_6bp64"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_21xkr"]
 bg_color = Color(0.21259752, 0.70634747, 0.21967557, 1)
@@ -62,25 +63,23 @@ theme_override_constants/separation = 40
 alignment = 1
 
 [node name="SendButton" type="Button" parent="UI/MarginContainer/Buttons" unique_id=1451672173]
+custom_minimum_size = Vector2(200, 60)
 layout_mode = 2
 size_flags_vertical = 8
-theme_override_colors/font_color = Color(0.7618025, 3.443735e-06, 7.70626e-07, 1)
 theme_override_fonts/font = ExtResource("2_bo1nx")
-theme_override_font_sizes/font_size = 48
+theme_override_font_sizes/font_size = 66
 theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
-text = "Send"
 icon = ExtResource("5_21xkr")
 autowrap_trim_flags = 0
 icon_alignment = 1
 vertical_icon_alignment = 2
 
 [node name="StealButton" type="Button" parent="UI/MarginContainer/Buttons" unique_id=2047247255]
-custom_minimum_size = Vector2(200, 60)
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_fonts/font = ExtResource("2_bo1nx")
 theme_override_font_sizes/font_size = 57
-text = "Steal"
+icon = ExtResource("6_6bp64")
 
 [node name="BurnButton" type="Button" parent="UI/MarginContainer/Buttons" unique_id=759626335]
 custom_minimum_size = Vector2(200, 60)
