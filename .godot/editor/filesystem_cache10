@@ -1,0 +1,10 @@
+78098b89c88a74ebe8c20117b8754620
+::res://::1795878778
+coal.gd::GDScript::4783263217531952121::1795836310::0::1::::<>Node2D<><>0<>0<><>::
+coal.png::CompressedTexture2D::5712130421803927044::1795877868::1795878779::1::::<><><>0<>0<>4c52371d8b22862d782ea2db2330f7e6<>res://.godot/imported/coal.png-40728ee98d942261b024f9374a302f33.ctex::
+icon.svg::CompressedTexture2D::970372848774603478::1795836262::1795836270::1::::<><><>0<>0<>0a3ce23d6dda8d43eecd48e7035c3c0b<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
+node_2d.gd::GDScript::2373537852008625504::1795878703::0::1::::<>RefCounted<><>0<>0<><>::
+::res://Assets/::1795878283
+::res://Scenes/::1795878641
+coal.tscn::PackedScene::7635881075570111261::1795878641::0::1::::<><><>0<>0<><>::res://node_2d.gd<>uid://cnm87oie54x77::::res://UOttaHackGameJam/coal.png
+main.tscn::PackedScene::8910796650921905701::1795878317::0::1::::<><><>0<>0<><>::
