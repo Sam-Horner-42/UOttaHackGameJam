@@ -3,6 +3,15 @@ extends Node2D
 ## unwraps it, then chooses to send or burn it, and the next one arrives.
 
 const GIFT_SCENE := preload("res://Scenes/gift.tscn")
+const SANTA_SCENE := preload("res://Scenes/santa.tscn")
+
+## Shortest and longest wait before the next Santa shows up, in seconds.
+const SANTA_DELAY_MIN := 5.0
+const SANTA_DELAY_MAX := 9.0
+## Where Santa starts running, as a fraction of the screen width (left edge of the table).
+const SANTA_START_X := 0.17
+## How far left of the gift's centre Santa stops to grab it, in pixels.
+const SANTA_GRAB_OFFSET := 90.0
 
 @onready var ui: CanvasLayer = $UI
 @onready var game_over: CanvasLayer = $GameOver
@@ -13,6 +22,8 @@ var gift_types: Array[GiftData] = []
 var current_gift: Gift
 ## Random number generator used for weighted gift picks.
 var rng := RandomNumberGenerator.new()
+## Counts down to the next Santa.
+var santa_timer := Timer.new()
 
 func _ready() -> void:
 	gift_types = Globals.get_all_gifts()
@@ -20,7 +31,45 @@ func _ready() -> void:
 	ui.burn_pressed.connect(_on_burn)
 	Globals.froze.connect(_on_froze)
 	Globals.bankrupt.connect(_on_bankrupt)
+	# When Santa stands in front of the gift, a click should only hit
+	# the top one (Santa), not unwrap the gift behind him too.
+	get_viewport().physics_object_picking_sort = true
+	get_viewport().physics_object_picking_first_only = true
 	next_gift()
+
+	santa_timer.one_shot = true
+	santa_timer.timeout.connect(_spawn_santa)
+	add_child(santa_timer)
+	_queue_next_santa()
+
+## Starts the countdown to the next Santa.
+func _queue_next_santa() -> void:
+	santa_timer.start(randf_range(SANTA_DELAY_MIN, SANTA_DELAY_MAX))
+
+## Sends a Santa running along the table toward the gift.
+func _spawn_santa() -> void:
+	if not Globals.playing:
+		return
+	var santa: Santa = SANTA_SCENE.instantiate()
+	var screen := get_viewport().get_visible_rect().size
+	var gift_pos := _gift_position()
+	santa.position.y = gift_pos.y
+	santa.start(screen.x * SANTA_START_X, gift_pos.x - SANTA_GRAB_OFFSET)
+	santa.reached_gift.connect(_on_santa_reached_gift)
+	santa.killed.connect(_queue_next_santa)
+	add_child(santa)
+
+## Santa got there first: he takes whatever gift is on the table.
+func _on_santa_reached_gift() -> void:
+	if current_gift:
+		Globals.santa_steal(current_gift.gift)
+		_finish_gift()
+	_queue_next_santa()
+
+## Where gifts sit on the table.
+func _gift_position() -> Vector2:
+	var screen := get_viewport().get_visible_rect().size
+	return Vector2(screen.x / 2.25, screen.y / 1.7)
 
 ## Puts a random new gift in the middle of the screen, still wrapped.
 func next_gift() -> void:
@@ -29,8 +78,7 @@ func next_gift() -> void:
 		return
 	current_gift = GIFT_SCENE.instantiate()
 	current_gift.gift = gift_types.pick_random()
-	var screen := get_viewport().get_visible_rect().size
-	current_gift.position = Vector2(screen.x / 2.25, screen.y / 1.7)
+	current_gift.position = _gift_position()
 	current_gift.unwrapped.connect(_on_gift_unwrapped)
 	add_child(current_gift)
 	ui.set_buttons_enabled(false)  # can't act on a gift until it's opened

@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/santa.gd" id="1_santa"]
+[ext_resource type="Texture2D" uid="uid://dw67yoi6sukrl" path="res://Assets/santa-left.png" id="2_left"]
+[ext_resource type="Texture2D" uid="uid://cwmdh556byr31" path="res://Assets/santa-right.png" id="3_right"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_run"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_left")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_right")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(110, 165)
+
+[node name="Santa" type="Area2D"]
+z_index = 10
+script = ExtResource("1_santa")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_run")
+animation = &"run"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
+shape = SubResource("RectangleShape2D_body")

@@ -41,9 +41,8 @@ var warmth: float = MAX_WARMTH:
 	set(value):
 		warmth = clampf(value, 0.0, MAX_WARMTH)
 		warmth_changed.emit(warmth)
-		# Checking playing makes sure froze only fires once.
+		# main.gd's _end_game() sets playing to false, so froze stops after the first time.
 		if warmth == 0.0 and playing:
-			playing = false
 			froze.emit()
 
 ## Set to [code]false[/code] in menus or after freezing so warmth stops draining.
@@ -63,6 +62,12 @@ func burn_gift(gift: GiftData) -> void:
 	profits -= gift.value
 	warmth += gift.warmth
 	gift_burned.emit(gift)
+
+## Santa got away with [param gift]: Scrooge loses its value and the
+## player loses its warmth.
+func santa_steal(gift: GiftData) -> void:
+	profits -= gift.value
+	warmth -= gift.warmth
 
 ## Returns the [GiftData] saved as [code]res://Gifts/<gift_name>.tres[/code],
 ## or [code]null[/code] if there is no gift with that name.
