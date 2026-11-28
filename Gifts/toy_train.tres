@@ -1,8 +1,12 @@
 [gd_resource type="Resource" script_class="GiftData" format=3 uid="uid://dif7nkspxur2u"]
 
 [ext_resource type="Script" uid="uid://cqnadxu31f7x0" path="res://Scripts/gift_data.gd" id="1_fjbo6"]
+[ext_resource type="Texture2D" uid="uid://cd5wg6wifp1dq" path="res://Assets/ThomasTheTank.png" id="2_6ecfx"]
 
 [resource]
 script = ExtResource("1_fjbo6")
 name = "toy_train"
+texture = ExtResource("2_6ecfx")
+value = 50
+warmth = 5.0
 metadata/_custom_type_script = "uid://cqnadxu31f7x0"

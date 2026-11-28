@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://domu7urdfltro" path="res://Scripts/main.gd" id="1_jjgbg"]
 [ext_resource type="Script" uid="uid://d1nb0rn8pshv" path="res://Scripts/ui.gd" id="2_8gbba"]
 [ext_resource type="FontFile" uid="uid://dc8atdx78s0yq" path="res://Fonts/ChristmasCandy-G3xey.ttf" id="2_bo1nx"]
-[ext_resource type="Texture2D" uid="uid://cd37ge1tnrqwd" path="res://Assets/Coal.png" id="4_jjvhh"]
 
 [node name="Main" type="Node2D" unique_id=801663308]
 script = ExtResource("1_jjgbg")
@@ -17,9 +16,15 @@ offset_bottom = 50.0
 
 [node name="MoneyLabel" type="Label" parent="UI/Stats" unique_id=234663099]
 layout_mode = 2
+text = "Your Money: "
 
 [node name="WarmthLabel" type="Label" parent="UI/Stats" unique_id=608725057]
 layout_mode = 2
+text = "Total Warmth: "
+
+[node name="ProfitsLabel" type="Label" parent="UI/Stats" unique_id=1362349107]
+layout_mode = 2
+text = "Scrooge's Profits: "
 
 [node name="MarginContainer" type="MarginContainer" parent="UI" unique_id=165565855]
 anchors_preset = 12
@@ -58,7 +63,3 @@ size_flags_horizontal = 10
 theme_override_fonts/font = ExtResource("2_bo1nx")
 theme_override_font_sizes/font_size = 57
 text = "Burn"
-
-[node name="Coal" type="Sprite2D" parent="." unique_id=2043245003]
-position = Vector2(316, 275)
-texture = ExtResource("4_jjvhh")

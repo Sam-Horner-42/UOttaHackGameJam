@@ -7,4 +7,5 @@
 script = ExtResource("1_gf8xy")
 name = "coal"
 texture = ExtResource("2_ra2k8")
+warmth = 20.0
 metadata/_custom_type_script = "uid://cqnadxu31f7x0"
