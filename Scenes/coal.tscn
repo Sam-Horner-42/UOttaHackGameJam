@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dg1430vlj1i1j"]
 
-[ext_resource type="Script" uid="uid://dy0yfn2k1f40x" path="res://Scenes/coal.gd" id="1_7w8tp"]
+[ext_resource type="Script" uid="uid://dy0yfn2k1f40x" path="res://Scripts/coal.gd" id="1_7w8tp"]
 [ext_resource type="Texture2D" uid="uid://cnm87oie54x77" path="res://coal.png" id="2_a3p3w"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dejjk"]
