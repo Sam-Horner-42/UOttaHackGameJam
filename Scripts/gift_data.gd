@@ -11,3 +11,8 @@ extends Resource
 @export var value: int = 0
 ## Warmth gained by burning this gift.
 @export var warmth: float = 0.0
+## Rare gifts come in the special rare wrapping paper.
+@export var is_rare: bool = false
+## How often this gift shows up compared to others. 1 = normal,
+## 0.5 = half as often, 2 = twice as often.
+@export_range(0.0, 10.0, 0.05) var spawn_weight: float = 1.0

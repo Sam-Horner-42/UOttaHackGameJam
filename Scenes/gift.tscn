@@ -1,7 +1,10 @@
 [gd_scene format=3 uid="uid://dg1430vlj1i1j"]
 
 [ext_resource type="Script" uid="uid://dy0yfn2k1f40x" path="res://Scripts/gift.gd" id="1_1b1os"]
-[ext_resource type="Texture2D" uid="uid://cnm87oie54x77" path="res://coal.png" id="2_a3p3w"]
+[ext_resource type="Texture2D" uid="uid://bb38oxo5qgfoc" path="res://Assets/gift-red.png" id="2_red"]
+[ext_resource type="Texture2D" uid="uid://dxit7aeu6qi7j" path="res://Assets/gift-green.png" id="3_green"]
+[ext_resource type="Texture2D" uid="uid://w3dx4dpuys5n" path="res://Assets/gift-alt.png" id="4_alt"]
+[ext_resource type="Texture2D" uid="uid://c8aevkpvilkl2" path="res://Assets/gift-rare.png" id="5_rare"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dejjk"]
 radius = 88.005684
@@ -9,13 +12,15 @@ radius = 88.005684
 [node name="Gift" type="StaticBody2D" unique_id=460765562]
 input_pickable = true
 script = ExtResource("1_1b1os")
+wrapped_textures = Array[Texture2D]([ExtResource("2_red"), ExtResource("3_green"), ExtResource("4_alt")])
+rare_wrapped_texture = ExtResource("5_rare")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=75456388]
 shape = SubResource("CircleShape2D_dejjk")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=1090197506]
 unique_name_in_owner = true
-texture = ExtResource("2_a3p3w")
+texture = ExtResource("2_red")
 
 [connection signal="input_event" from="." to="." method="_on_input_event"]
 [connection signal="mouse_entered" from="." to="." method="_on_mouse_entered"]

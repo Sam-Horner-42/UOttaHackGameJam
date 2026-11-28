@@ -10,6 +10,8 @@ const GIFT_SCENE := preload("res://Scenes/gift.tscn")
 var gift_types: Array[GiftData] = []
 ## The gift currently on the counter.
 var current_gift: Gift
+## Random number generator used for weighted gift picks.
+var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	gift_types = Globals.get_all_gifts()
@@ -25,11 +27,18 @@ func next_gift() -> void:
 		push_error("No gifts found in %s" % Globals.GIFTS_FOLDER)
 		return
 	current_gift = GIFT_SCENE.instantiate()
-	current_gift.gift = gift_types.pick_random()
+	current_gift.gift = _pick_gift_type()
 	current_gift.position = get_viewport().get_visible_rect().size / 2
 	current_gift.unwrapped.connect(_on_gift_unwrapped)
 	add_child(current_gift)
 	ui.set_buttons_enabled(false)  # can't act on a gift until it's opened
+
+## Picks a random gift type. Gifts with a higher spawn_weight come up more often.
+func _pick_gift_type() -> GiftData:
+	var weights := PackedFloat32Array()
+	for data in gift_types:
+		weights.append(data.spawn_weight)
+	return gift_types[rng.rand_weighted(weights)]
 
 func _on_gift_unwrapped() -> void:
 	if Globals.playing:

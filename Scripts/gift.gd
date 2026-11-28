@@ -11,8 +11,10 @@ signal unwrapped
 
 ## The data for this gift. Set it before the node is added to the scene.
 @export var gift: GiftData
-## The picture shown before the gift is opened. The same for every gift.
-@export var wrapped_texture: Texture2D
+## Regular wrapping papers. Each normal gift gets one of these at random.
+@export var wrapped_textures: Array[Texture2D] = []
+## Wrapping paper used only for gifts marked [member GiftData.is_rare].
+@export var rare_wrapped_texture: Texture2D
 ## How much bigger the gift gets while hovered.
 @export var hover_scale: float = 1.2
 
@@ -29,8 +31,15 @@ func _ready() -> void:
 	if gift == null:
 		push_warning("%s has no GiftData assigned." % name)
 		return
-	# Until your partner's wrapped art is set, fall back to the gift's own picture.
-	_show(wrapped_texture if wrapped_texture else gift.texture)
+	_show(_pick_wrapping())
+
+## Rare gifts get the rare paper; everything else gets a random regular one.
+func _pick_wrapping() -> Texture2D:
+	if gift.is_rare and rare_wrapped_texture:
+		return rare_wrapped_texture
+	if not wrapped_textures.is_empty():
+		return wrapped_textures.pick_random()
+	return gift.texture  # no paper set up yet: show what's inside
 
 ## Opens the gift, shows what's inside, and emits [signal unwrapped].
 func unwrap() -> void:

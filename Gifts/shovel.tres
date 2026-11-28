@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GiftData" format=3]
+
+[ext_resource type="Script" uid="uid://cqnadxu31f7x0" path="res://Scripts/gift_data.gd" id="1_data"]
+[ext_resource type="Texture2D" uid="uid://b1p4y4omio2li" path="res://Assets/shovel.png" id="2_shovel"]
+
+[resource]
+script = ExtResource("1_data")
+name = "shovel"
+texture = ExtResource("2_shovel")
+value = 80
+warmth = 2.0
+is_rare = true
+spawn_weight = 0.25
+metadata/_custom_type_script = "uid://cqnadxu31f7x0"

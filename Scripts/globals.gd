@@ -13,6 +13,8 @@ signal profits_changed(amount: int)
 signal warmth_changed(amount: float)
 ## Emitted once when [member warmth] reaches 0.
 signal froze
+## Emitted when the player throws [param gift] into the fire.
+signal gift_burned(gift: GiftData)
 
 ## How much warmth is lost per second.
 const COLD_RATE := 2.0
@@ -42,14 +44,17 @@ var warmth: float = MAX_WARMTH:
 	set(value):
 		warmth = clampf(value, 0.0, MAX_WARMTH)
 		warmth_changed.emit(warmth)
-		if warmth == 0.0:
+		# Checking playing makes sure froze only fires once.
+		if warmth == 0.0 and playing:
+			playing = false
 			froze.emit()
 
 ## Set to [code]false[/code] in menus or after freezing so warmth stops draining.
 var playing: bool = true
 
 func _process(delta: float) -> void:
-	pass
+	if playing and warmth > 0.0:
+		warmth -= COLD_RATE * delta
 
 ## Sends [param gift] along: Scrooge earns its value, the player loses warmth.
 func send_gift(gift: GiftData) -> void:
@@ -67,6 +72,7 @@ func steal_gift(gift: GiftData) -> void:
 func burn_gift(gift: GiftData) -> void:
 	profits -= gift.value
 	warmth += gift.warmth
+	gift_burned.emit(gift)
 
 ## Returns the [GiftData] saved as [code]res://Gifts/<gift_name>.tres[/code],
 ## or [code]null[/code] if there is no gift with that name.
