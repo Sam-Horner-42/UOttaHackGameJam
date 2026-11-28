@@ -1,23 +1,78 @@
 [gd_scene format=3 uid="uid://dy7prv6c6llbp"]
 
 [ext_resource type="Script" uid="uid://domu7urdfltro" path="res://Scripts/main.gd" id="1_jjgbg"]
+[ext_resource type="Script" uid="uid://ceg5wbqy2dlot" path="res://Scenes/game_over.gd" id="2_6iyac"]
 [ext_resource type="Script" uid="uid://d1nb0rn8pshv" path="res://Scripts/ui.gd" id="2_8gbba"]
 [ext_resource type="FontFile" uid="uid://dc8atdx78s0yq" path="res://Fonts/ChristmasCandy-G3xey.ttf" id="2_bo1nx"]
+[ext_resource type="FontFile" uid="uid://b34v1eskt2eym" path="res://Fonts/rockwell-extra-bold-regular-4_ufonts.com.ttf" id="2_d1ilt"]
 [ext_resource type="Texture2D" uid="uid://cji5r40q6w7r3" path="res://Assets/background-smaller.jpeg" id="2_jjvhh"]
 [ext_resource type="Script" uid="uid://bcnyu4rl6n6dr" path="res://Scripts/fire_meter.gd" id="4_fire"]
+[ext_resource type="Texture2D" uid="uid://2fypix36a7j2" path="res://Assets/campfire_spritesheet.png" id="4_hptm8"]
 [ext_resource type="Texture2D" uid="uid://ei53b7g2pu5w" path="res://Assets/Envelope.png" id="5_21xkr"]
 [ext_resource type="Script" uid="uid://ggxesp3btub" path="res://Scripts/profit_graph.gd" id="5_kry3j"]
-[ext_resource type="Texture2D" uid="uid://d3gby2yivt33l" path="res://Assets/Steal.png" id="6_6bp64"]
+[ext_resource type="Texture2D" uid="uid://2um6t60sbjr8" path="res://Assets/Burn.png" id="9_d1ilt"]
+[ext_resource type="Script" uid="uid://467pt20u3w58" path="res://Scenes/crosshair.gd" id="13_jkdf5"]
+[ext_resource type="Texture2D" uid="uid://dhpdcbmcc2a0d" path="res://Assets/Wreath.png" id="14_wsu2k"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_21xkr"]
-bg_color = Color(0.21259752, 0.70634747, 0.21967557, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5bj57"]
+bg_color = Color(0.74491835, 0, 0.024215158, 1)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6iyac"]
+atlas = ExtResource("4_hptm8")
+region = Rect2(0, 0, 143, 256)
 
 [node name="Main" type="Node2D" unique_id=801663308]
 script = ExtResource("1_jjgbg")
+
+[node name="GameOver" type="CanvasLayer" parent="." unique_id=1581945372]
+layer = 10
+script = ExtResource("2_6iyac")
+
+[node name="Dim" type="ColorRect" parent="GameOver" unique_id=1505571278]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.16862746, 0.5764706, 1, 0.6313726)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GameOver/Dim" unique_id=2051785368]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -31.0
+offset_right = 20.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="GameOver/Dim/VBoxContainer" unique_id=574452522]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("2_d1ilt")
+theme_override_font_sizes/font_size = 64
+text = "Game Over"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reason" type="Label" parent="GameOver/Dim/VBoxContainer" unique_id=1482069617]
+layout_mode = 2
+
+[node name="RetryButton" type="Button" parent="GameOver/Dim/VBoxContainer" unique_id=30831983]
+custom_minimum_size = Vector2(200, 10)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("2_d1ilt")
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBoxFlat_5bj57")
+text = "Retry"
+autowrap_trim_flags = 0
 
 [node name="Background" type="CanvasLayer" parent="." unique_id=865913454]
 layer = -1
@@ -33,10 +88,6 @@ script = ExtResource("2_8gbba")
 [node name="Stats" type="VBoxContainer" parent="UI" unique_id=990816625]
 offset_right = 1.0
 offset_bottom = 50.0
-
-[node name="MoneyLabel" type="Label" parent="UI/Stats" unique_id=234663099]
-layout_mode = 2
-text = "Your Money: "
 
 [node name="WarmthLabel" type="Label" parent="UI/Stats" unique_id=608725057]
 layout_mode = 2
@@ -59,7 +110,13 @@ offset_bottom = 172.33337
 grow_horizontal = 0
 grow_vertical = 2
 mouse_filter = 2
-fill_mode = 2
+max_value = 117.64705882352942
+step = 0.0
+value = 117.64705882352942
+fill_mode = 3
+texture_under = SubResource("AtlasTexture_6iyac")
+texture_progress = SubResource("AtlasTexture_6iyac")
+tint_under = Color(0.2, 0.2, 0.25, 0.45)
 script = ExtResource("4_fire")
 
 [node name="MarginContainer" type="MarginContainer" parent="UI" unique_id=165565855]
@@ -85,18 +142,9 @@ layout_mode = 2
 size_flags_vertical = 8
 theme_override_fonts/font = ExtResource("2_bo1nx")
 theme_override_font_sizes/font_size = 66
-theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+shortcut_feedback = false
+shortcut_in_tooltip = false
 icon = ExtResource("5_21xkr")
-autowrap_trim_flags = 0
-icon_alignment = 1
-vertical_icon_alignment = 2
-
-[node name="StealButton" type="Button" parent="UI/MarginContainer/Buttons" unique_id=2047247255]
-layout_mode = 2
-size_flags_vertical = 8
-theme_override_fonts/font = ExtResource("2_bo1nx")
-theme_override_font_sizes/font_size = 57
-icon = ExtResource("6_6bp64")
 
 [node name="BurnButton" type="Button" parent="UI/MarginContainer/Buttons" unique_id=759626335]
 custom_minimum_size = Vector2(200, 60)
@@ -104,7 +152,7 @@ layout_mode = 2
 size_flags_vertical = 8
 theme_override_fonts/font = ExtResource("2_bo1nx")
 theme_override_font_sizes/font_size = 57
-text = "Burn"
+icon = ExtResource("9_d1ilt")
 
 [node name="ProfitGraph" type="Control" parent="UI" unique_id=1005663498]
 layout_mode = 3
@@ -116,3 +164,12 @@ offset_right = 200.0
 offset_bottom = 100.0
 grow_vertical = 2
 script = ExtResource("5_kry3j")
+
+[node name="Crosshair" type="CanvasLayer" parent="." unique_id=1410298546]
+layer = 20
+
+[node name="Crosshair" type="Node2D" parent="Crosshair" unique_id=1578745514]
+scale = Vector2(0.5, 0.5)
+script = ExtResource("13_jkdf5")
+texture = ExtResource("14_wsu2k")
+placeholder_size = 16.0

@@ -1,12 +1,10 @@
 extends Node
 ## Global game state, loaded as an Autoload named [code]Globals[/code].
 ##
-## Holds values shared between scenes (the player's money, Scrooge's
-## profits and the player's warmth), what each action does to them,
-## and helpers for looking up gifts.
+## Holds values shared between scenes (Scrooge's profits and the
+## player's warmth), what each action does to them, and helpers for
+## looking up gifts.
 
-## Emitted when [member money] changes.
-signal money_changed(amount: int)
 ## Emitted when [member profits] changes.
 signal profits_changed(amount: int)
 ## Emitted when [member warmth] changes.
@@ -15,29 +13,28 @@ signal warmth_changed(amount: float)
 signal froze
 ## Emitted when the player throws [param gift] into the fire.
 signal gift_burned(gift: GiftData)
+## Emitted when [member profits] drops to 0 or below.
+signal bankrupt
 
+## What Scrooge's profits start at.
+const STARTING_PROFITS := 100
 ## How much warmth is lost per second.
 const COLD_RATE := 2.0
 ## The highest warmth can go.
 const MAX_WARMTH := 100.0
 ## Warmth lost by sending a gift.
 const SEND_WARMTH_COST := 10.0
-## Warmth lost by stealing a gift.
-const STEAL_WARMTH_COST := 10.0
 ## The folder where gift data files (.tres) are saved.
 const GIFTS_FOLDER := "res://Gifts/"
 
-## The player's own money, earned by stealing gifts.
-var money: int = 0:
-	set(value):
-		money = value
-		money_changed.emit(money)
 
-## Scrooge's profits. If negative then you lose.
-var profits: int = 100:
+## Scrooge's profits. The game ends if they reach 0.
+var profits: int = STARTING_PROFITS:
 	set(value):
 		profits = value
 		profits_changed.emit(profits)
+		if profits <= 0:
+			bankrupt.emit()
 
 ## How warm the player is. At 0 they freeze.
 var warmth: float = MAX_WARMTH:
@@ -60,13 +57,6 @@ func _process(delta: float) -> void:
 func send_gift(gift: GiftData) -> void:
 	profits += gift.value
 	warmth -= SEND_WARMTH_COST
-
-## Steals [param gift]: the player gets its value, Scrooge loses it,
-## and the player loses warmth.
-func steal_gift(gift: GiftData) -> void:
-	money += gift.value
-	profits -= gift.value
-	warmth -= STEAL_WARMTH_COST
 
 ## Burns [param gift]: Scrooge loses its value, the player gains its warmth.
 func burn_gift(gift: GiftData) -> void:
@@ -93,3 +83,10 @@ func get_all_gifts() -> Array[GiftData]:
 			if data is GiftData:
 				gifts.append(data)
 	return gifts
+
+## Puts every value back to how it was at the start of a game.
+## Called before restarting.
+func reset() -> void:
+	profits = STARTING_PROFITS
+	warmth = MAX_WARMTH
+	playing = true
