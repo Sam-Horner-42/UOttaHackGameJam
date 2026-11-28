@@ -7,7 +7,7 @@ extends Resource
 @export var name: String
 ## The picture shown when the gift is unwrapped.
 @export var texture: Texture2D
-## Money earned for sending this gift along.
+## How much Scrooge's profits go up when this gift is sent, and down when it's burned.
 @export var value: int = 0
 ## Warmth gained by burning this gift.
 @export var warmth: float = 0.0

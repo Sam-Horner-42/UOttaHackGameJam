@@ -1,6 +1,6 @@
 extends Node2D
 ## The post office. Runs the core loop: a gift arrives wrapped, the player
-## unwraps it, then chooses to send, steal or burn it, and the next one arrives.
+## unwraps it, then chooses to send or burn it, and the next one arrives.
 
 const GIFT_SCENE := preload("res://Scenes/gift.tscn")
 
@@ -17,7 +17,6 @@ var rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	gift_types = Globals.get_all_gifts()
 	ui.send_pressed.connect(_on_send)
-	ui.steal_pressed.connect(_on_steal)
 	ui.burn_pressed.connect(_on_burn)
 	Globals.froze.connect(_on_froze)
 	Globals.bankrupt.connect(_on_bankrupt)
@@ -49,10 +48,6 @@ func _on_gift_unwrapped() -> void:
 
 func _on_send() -> void:
 	Globals.send_gift(current_gift.gift)
-	_finish_gift()
-
-func _on_steal() -> void:
-	Globals.steal_gift(current_gift.gift)
 	_finish_gift()
 
 func _on_burn() -> void:

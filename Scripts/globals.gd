@@ -1,12 +1,10 @@
 extends Node
 ## Global game state, loaded as an Autoload named [code]Globals[/code].
 ##
-## Holds values shared between scenes (the player's money, Scrooge's
-## profits and the player's warmth), what each action does to them,
-## and helpers for looking up gifts.
+## Holds values shared between scenes (Scrooge's profits and the
+## player's warmth), what each action does to them, and helpers for
+## looking up gifts.
 
-## Emitted when [member money] changes.
-signal money_changed(amount: int)
 ## Emitted when [member profits] changes.
 signal profits_changed(amount: int)
 ## Emitted when [member warmth] changes.
@@ -26,8 +24,6 @@ const COLD_RATE := 2.0
 const MAX_WARMTH := 100.0
 ## Warmth lost by sending a gift.
 const SEND_WARMTH_COST := 10.0
-## Warmth lost by stealing a gift.
-const STEAL_WARMTH_COST := 10.0
 ## The folder where gift data files (.tres) are saved.
 const GIFTS_FOLDER := "res://Gifts/"
 
@@ -61,12 +57,6 @@ func _process(delta: float) -> void:
 func send_gift(gift: GiftData) -> void:
 	profits += gift.value
 	warmth -= SEND_WARMTH_COST
-
-## Steals [param gift]: the player gets its value, Scrooge loses it,
-## and the player loses warmth.
-func steal_gift(gift: GiftData) -> void:
-	profits -= gift.value
-	warmth -= STEAL_WARMTH_COST
 
 ## Burns [param gift]: Scrooge loses its value, the player gains its warmth.
 func burn_gift(gift: GiftData) -> void:
