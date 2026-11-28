@@ -33,8 +33,8 @@ var money: int = 0:
 		money = value
 		money_changed.emit(money)
 
-## Scrooge's profits. Can go negative.
-var profits: int = 0:
+## Scrooge's profits. If negative then you lose.
+var profits: int = 100:
 	set(value):
 		profits = value
 		profits_changed.emit(profits)
