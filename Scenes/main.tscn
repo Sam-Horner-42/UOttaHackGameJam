@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" uid="uid://2fypix36a7j2" path="res://Assets/campfire_spritesheet.png" id="4_hptm8"]
 [ext_resource type="Texture2D" uid="uid://ei53b7g2pu5w" path="res://Assets/Envelope.png" id="5_21xkr"]
 [ext_resource type="Script" uid="uid://ggxesp3btub" path="res://Scripts/profit_graph.gd" id="5_kry3j"]
-[ext_resource type="Texture2D" uid="uid://d3gby2yivt33l" path="res://Assets/Steal.png" id="6_6bp64"]
 [ext_resource type="Texture2D" uid="uid://2um6t60sbjr8" path="res://Assets/Burn.png" id="9_d1ilt"]
 [ext_resource type="Script" uid="uid://467pt20u3w58" path="res://Scenes/crosshair.gd" id="13_jkdf5"]
 [ext_resource type="Texture2D" uid="uid://dhpdcbmcc2a0d" path="res://Assets/Wreath.png" id="14_wsu2k"]
@@ -90,10 +89,6 @@ script = ExtResource("2_8gbba")
 offset_right = 1.0
 offset_bottom = 50.0
 
-[node name="MoneyLabel" type="Label" parent="UI/Stats" unique_id=234663099]
-layout_mode = 2
-text = "Your Money: "
-
 [node name="WarmthLabel" type="Label" parent="UI/Stats" unique_id=608725057]
 layout_mode = 2
 text = "Total Warmth: "
@@ -150,13 +145,6 @@ theme_override_font_sizes/font_size = 66
 shortcut_feedback = false
 shortcut_in_tooltip = false
 icon = ExtResource("5_21xkr")
-
-[node name="StealButton" type="Button" parent="UI/MarginContainer/Buttons" unique_id=2047247255]
-layout_mode = 2
-size_flags_vertical = 8
-theme_override_fonts/font = ExtResource("2_bo1nx")
-theme_override_font_sizes/font_size = 57
-icon = ExtResource("6_6bp64")
 
 [node name="BurnButton" type="Button" parent="UI/MarginContainer/Buttons" unique_id=759626335]
 custom_minimum_size = Vector2(200, 60)

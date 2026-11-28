@@ -31,12 +31,6 @@ const STEAL_WARMTH_COST := 10.0
 ## The folder where gift data files (.tres) are saved.
 const GIFTS_FOLDER := "res://Gifts/"
 
-## The player's own money, earned by stealing gifts.
-var money: int = 0:
-	set(value):
-		money = value
-		money_changed.emit(money)
-
 
 ## Scrooge's profits. The game ends if they reach 0.
 var profits: int = STARTING_PROFITS:
@@ -71,7 +65,6 @@ func send_gift(gift: GiftData) -> void:
 ## Steals [param gift]: the player gets its value, Scrooge loses it,
 ## and the player loses warmth.
 func steal_gift(gift: GiftData) -> void:
-	money += gift.value
 	profits -= gift.value
 	warmth -= STEAL_WARMTH_COST
 
@@ -104,7 +97,6 @@ func get_all_gifts() -> Array[GiftData]:
 ## Puts every value back to how it was at the start of a game.
 ## Called before restarting.
 func reset() -> void:
-	money = 0
 	profits = STARTING_PROFITS
 	warmth = MAX_WARMTH
 	playing = true
