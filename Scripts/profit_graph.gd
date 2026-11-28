@@ -1,21 +1,36 @@
 class_name ProfitGraph
 extends Control
 ## Draws Scrooge's profits as a line graph that ends in an arrow,
-## like a stock chart. A dashed line marks 0, the cutoff for losing.
-## Redraws whenever Globals.profits_changed fires.
+## like a stock chart, over a grid. A dashed line marks 0, the cutoff
+## for losing. Redraws whenever Globals.profits_changed fires.
 
+@export_group("Line")
 ## How many past values are shown. Older values scroll off the left.
 @export var max_points: int = 10
-## Thickness of the line.
-@export var line_width: float = 4.0
+## Thickness of the profit line.
+@export var line_width: float = 8.0
 ## Length of the arrowhead.
-@export var arrow_size: float = 16.0
+@export var arrow_size: float = 24.0
 ## Colour when the last change went up.
 @export var up_color: Color = Color(0.2, 0.8, 0.3)
 ## Colour when the last change went down.
 @export var down_color: Color = Color(0.9, 0.2, 0.2)
 ## Colour of the dashed line at 0.
-@export var zero_line_color: Color = Color(1, 1, 1, 0.6)
+@export var zero_line_color: Color = Color(1, 1, 1, 0.8)
+
+@export_group("Grid")
+## Number of vertical grid columns.
+@export var grid_columns: int = 6
+## Number of horizontal grid rows.
+@export var grid_rows: int = 6
+## Colour of the grid lines.
+@export var grid_color: Color = Color(1, 1, 1, 0.25)
+## Thickness of the grid lines.
+@export var grid_line_width: float = 1.0
+## Fill behind the grid. Set alpha to 0 to remove it.
+@export var background_color: Color = Color(0, 0, 0, 0.45)
+
+@export_group("Layout")
 ## Empty space around the edges so the arrowhead isn't cut off.
 @export var padding: float = 16.0
 
@@ -40,10 +55,14 @@ func _draw() -> void:
 	var area := _get_area()
 	var value_range := _get_range()
 
+	# Drawn back to front: background, grid, zero line, then the profit line.
+	draw_rect(Rect2(Vector2.ZERO, size), background_color)
+	_draw_grid(area)
+
 	# Dashed line at 0: above it is safe, below it is losing.
 	var zero_y := _value_to_y(0.0, value_range, area)
 	draw_dashed_line(Vector2(area.position.x, zero_y), Vector2(area.end.x, zero_y),
-			zero_line_color, 2.0, 8.0)
+			zero_line_color, 3.0, 10.0)
 
 	var points := _get_points(value_range, area)
 	var color := up_color if history[-1] >= history[-2] else down_color
@@ -56,6 +75,19 @@ func _draw() -> void:
 
 	draw_polyline(points, color, line_width, true)
 	_draw_arrowhead(tip, dir, color)
+
+## Draws evenly spaced grid lines across [param area].
+func _draw_grid(area: Rect2) -> void:
+	var lines := PackedVector2Array()
+	for i in grid_columns + 1:
+		var x := area.position.x + area.size.x * i / grid_columns
+		lines.append(Vector2(x, area.position.y))
+		lines.append(Vector2(x, area.end.y))
+	for i in grid_rows + 1:
+		var y := area.position.y + area.size.y * i / grid_rows
+		lines.append(Vector2(area.position.x, y))
+		lines.append(Vector2(area.end.x, y))
+	draw_multiline(lines, grid_color, grid_line_width)
 
 ## The part of the control the graph is drawn in, inside the padding.
 func _get_area() -> Rect2:

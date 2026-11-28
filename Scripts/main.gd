@@ -5,6 +5,7 @@ extends Node2D
 const GIFT_SCENE := preload("res://Scenes/gift.tscn")
 
 @onready var ui: CanvasLayer = $UI
+@onready var game_over: CanvasLayer = $GameOver
 
 ## Every gift type that can arrive, loaded from the Gifts folder.
 var gift_types: Array[GiftData] = []
@@ -19,6 +20,7 @@ func _ready() -> void:
 	ui.steal_pressed.connect(_on_steal)
 	ui.burn_pressed.connect(_on_burn)
 	Globals.froze.connect(_on_froze)
+	Globals.bankrupt.connect(_on_bankrupt)
 	next_gift()
 
 ## Puts a random new gift in the middle of the screen, still wrapped.
@@ -29,7 +31,7 @@ func next_gift() -> void:
 	current_gift = GIFT_SCENE.instantiate()
 	current_gift.gift = gift_types.pick_random()
 	var screen := get_viewport().get_visible_rect().size
-	current_gift.position = Vector2(screen.x / 2, screen.y / 1.5)
+	current_gift.position = Vector2(screen.x / 2.25, screen.y / 1.7)
 	current_gift.unwrapped.connect(_on_gift_unwrapped)
 	add_child(current_gift)
 	ui.set_buttons_enabled(false)  # can't act on a gift until it's opened
@@ -64,6 +66,16 @@ func _finish_gift() -> void:
 	next_gift()
 
 func _on_froze() -> void:
+	_end_game("You ran out of warmth!")
+
+func _on_bankrupt() -> void:
+	_end_game("Scrooge's profits hit $0!")
+
+## Stops the game and shows the game over screen.
+## Only runs once, even if warmth and profits both run out together.
+func _end_game(reason: String) -> void:
+	if not Globals.playing:
+		return
 	Globals.playing = false
 	ui.set_buttons_enabled(false)
-	print("You froze!")  # placeholder for a game-over screen
+	game_over.show_game_over(reason)
