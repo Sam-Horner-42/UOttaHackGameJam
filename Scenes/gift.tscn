@@ -1,19 +1,19 @@
 [gd_scene format=3 uid="uid://dg1430vlj1i1j"]
 
-[ext_resource type="Script" uid="uid://dy0yfn2k1f40x" path="res://Scripts/coal.gd" id="1_7w8tp"]
+[ext_resource type="Script" uid="uid://dy0yfn2k1f40x" path="res://Scripts/gift.gd" id="1_1b1os"]
 [ext_resource type="Texture2D" uid="uid://cnm87oie54x77" path="res://coal.png" id="2_a3p3w"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dejjk"]
 radius = 88.005684
 
-[node name="Coal" type="StaticBody2D" unique_id=460765562]
+[node name="Gift" type="StaticBody2D" unique_id=460765562]
 input_pickable = true
-script = ExtResource("1_7w8tp")
+script = ExtResource("1_1b1os")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=75456388]
 shape = SubResource("CircleShape2D_dejjk")
 
-[node name="CoalSprite" type="Sprite2D" parent="." unique_id=1090197506]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1090197506]
 unique_name_in_owner = true
 texture = ExtResource("2_a3p3w")
 

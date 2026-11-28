@@ -1,28 +1,63 @@
 extends Node
-## Global game state, loaded as an Autoload named [code]Game[/code].
+## Global game state, loaded as an Autoload named [code]Globals[/code].
 ##
-## Holds values that need to be shared between scenes and that should
-## persist when the scene changes, such as the player's coal count.
-## Access it from any script with [code]Game.coal[/code].
+## Holds values shared between scenes, such as money and warmth,
+## and helpers for looking up gifts by name.
 ##
 ## Example:
 ## [codeblock]
-## Game.coal += 1
-## Game.coal_changed.connect(_on_coal_changed)
+## Globals.money += 10
+## var coal := Globals.get_gift("coal")
 ## [/codeblock]
 
-## Emitted whenever [member coal] is changed. [param amount] is the new value.
-## Connect to this to update UI instead of checking the value every frame.
-signal coal_changed(amount: int) # 
-signal profit_changed(amount: int) # How much the profit changed by sending gift or burning
-signal date_changed(amount: int) # The day has passed
+## Emitted when [member money] changes.
+signal money_changed(amount: int)
+## Emitted when [member warmth] changes.
+signal warmth_changed(amount: float)
+## Emitted once when [member warmth] reaches 0.
+signal froze
 
-## The amount of coal the player currently has.
-## Setting this emits [signal coal_changed].
-var coal: int = 0:
+## How much warmth is lost per second.
+const COLD_RATE := 2.0
+## The highest warmth can go.
+const MAX_WARMTH := 100.0
+## The folder where gift data files (.tres) are saved.
+const GIFTS_FOLDER := "res://Gifts/"
+
+## Scrooge's profits.
+var money: int = 0:
 	set(value):
-		coal = value
-		coal_changed.emit(coal)
+		money = value
+		money_changed.emit(money)
 
-## The amount of money the player currently has.
-var profit: int = 0
+## How warm the player is. At 0 they freeze.
+var warmth: float = MAX_WARMTH:
+	set(value):
+		warmth = clampf(value, 0.0, MAX_WARMTH)
+		warmth_changed.emit(warmth)
+		if warmth == 0.0:
+			froze.emit()
+
+## Set to [code]false[/code] in menus or after freezing so warmth stops draining.
+var playing: bool = true
+
+func _process(delta: float) -> void:
+	if playing and warmth > 0.0:
+		warmth -= COLD_RATE * delta
+
+## Returns the [GiftData] saved as [code]res://Gifts/<gift_name>.tres[/code],
+## or [code]null[/code] if there is no gift with that name.
+func get_gift(gift_name: String) -> GiftData:
+	var path := GIFTS_FOLDER + gift_name + ".tres"
+	if not ResourceLoader.exists(path):
+		push_warning("No gift named '%s' at %s" % [gift_name, path])
+		return null
+	return load(path)
+
+## Sends [param gift] along and earns its value.
+func send_gift(gift: GiftData) -> void:
+	money += gift.value
+
+## Burns [param gift] for warmth. Its value is lost.
+func burn_gift(gift: GiftData) -> void:
+	warmth += gift.warmth

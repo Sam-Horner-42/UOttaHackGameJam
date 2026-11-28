@@ -1,8 +1,31 @@
 [gd_scene format=3 uid="uid://dy7prv6c6llbp"]
 
-[ext_resource type="PackedScene" uid="uid://dg1430vlj1i1j" path="res://Scenes/coal.tscn" id="1_jjgbg"]
+[ext_resource type="Script" uid="uid://domu7urdfltro" path="res://Scripts/main.gd" id="1_jjgbg"]
 
-[node name="Main" type="Node" unique_id=1847757656]
+[node name="Main" type="Node2D" unique_id=801663308]
+script = ExtResource("1_jjgbg")
 
-[node name="Coal" parent="." unique_id=460765562 instance=ExtResource("1_jjgbg")]
-position = Vector2(474, 235)
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=952606670]
+
+[node name="Stats" type="VBoxContainer" parent="CanvasLayer" unique_id=990816625]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Money" type="Label" parent="CanvasLayer/Stats" unique_id=234663099]
+layout_mode = 2
+
+[node name="Warmth" type="Label" parent="CanvasLayer/Stats" unique_id=608725057]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer" unique_id=1085181891]
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SendButton" type="Button" parent="CanvasLayer/HBoxContainer" unique_id=1451672173]
+layout_mode = 2
+
+[node name="StealButton" type="Button" parent="CanvasLayer/HBoxContainer" unique_id=2047247255]
+layout_mode = 2
+
+[node name="BurnButton" type="Button" parent="CanvasLayer/HBoxContainer" unique_id=759626335]
+layout_mode = 2
