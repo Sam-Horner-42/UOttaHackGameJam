@@ -3,9 +3,17 @@
 [ext_resource type="Script" uid="uid://domu7urdfltro" path="res://Scripts/main.gd" id="1_jjgbg"]
 [ext_resource type="Script" uid="uid://d1nb0rn8pshv" path="res://Scripts/ui.gd" id="2_8gbba"]
 [ext_resource type="FontFile" uid="uid://dc8atdx78s0yq" path="res://Fonts/ChristmasCandy-G3xey.ttf" id="2_bo1nx"]
+[ext_resource type="Texture2D" uid="uid://cji5r40q6w7r3" path="res://Assets/background-smaller.jpeg" id="2_jjvhh"]
 
 [node name="Main" type="Node2D" unique_id=801663308]
 script = ExtResource("1_jjgbg")
+
+[node name="Background" type="CanvasLayer" parent="." unique_id=865913454]
+
+[node name="TextureRect" type="TextureRect" parent="Background" unique_id=846291072]
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("2_jjvhh")
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=952606670]
 script = ExtResource("2_8gbba")
