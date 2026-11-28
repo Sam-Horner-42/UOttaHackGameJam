@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_vem61")
-name = "Fire Wood"
+name = "fire_wood"
 metadata/_custom_type_script = "uid://cqnadxu31f7x0"

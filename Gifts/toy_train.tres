@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_fjbo6")
-name = "Toy Train"
+name = "toy_train"
 metadata/_custom_type_script = "uid://cqnadxu31f7x0"
