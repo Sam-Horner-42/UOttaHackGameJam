@@ -41,13 +41,15 @@ const SEND_WARMTH_COST := 10.0
 ## The folder where gift data files (.tres) are saved.
 const GIFTS_FOLDER := "res://Gifts/"
 ## How long one day lasts, in seconds. The shop opens at the end of each day.
-const DAY_LENGTH := 30.0
+const DAY_LENGTH := 20.0
 ## What the Gun costs in the shop, taken from Scrooge's profits.
 const GUN_PRICE := 50.0
 ## What one Bomb costs in the shop, taken from Scrooge's profits.
 const BOMB_PRICE := 30.0
 ## How many hits each click on Santa counts as while the Gun is active.
 const GUN_DAMAGE := 2
+## Money Scrooge gets when the player kills a golden Santa.
+const GOLD_SANTA_REWARD := 50.0
 
 
 ## Scrooge's profits. The game ends if they reach 0.
@@ -113,9 +115,14 @@ func _end_day() -> void:
 	day_ended.emit(day, profits - day_start_profits)
 
 ## Starts the next day. Called when the player leaves the shop.
+## Profits and warmth go back to their starting values, so a low fire or
+## low profits at the end of one day can't kill the player as the next begins.
+## (Profits left over after the shop are not carried over.)
 func start_next_day() -> void:
 	day += 1
 	day_time_left = DAY_LENGTH
+	profits = STARTING_PROFITS
+	warmth = MAX_WARMTH
 	day_start_profits = profits
 	day_earned = 0.0
 	day_lost = 0.0
@@ -178,6 +185,12 @@ func santa_steal(gift: GiftData) -> void:
 	profits -= gift.value
 	day_lost += gift.value
 	warmth -= gift.warmth
+
+## A golden Santa was killed: Scrooge gets [constant GOLD_SANTA_REWARD].
+## Counts toward what was earned today.
+func gold_santa_killed() -> void:
+	profits += GOLD_SANTA_REWARD
+	day_earned += GOLD_SANTA_REWARD
 
 ## Returns the [GiftData] saved as [code]res://Gifts/<gift_name>.tres[/code],
 ## or [code]null[/code] if there is no gift with that name.
