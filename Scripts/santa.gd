@@ -15,6 +15,10 @@ signal reached_gift
 signal killed
 ## Emitted once when Santa runs off the screen after taking the gift.
 signal escaped
+## Emitted every time a click lands on Santa, with where on screen it hit.
+signal hit_landed(at: Vector2)
+
+const GOLD_SHADER := preload("res://Shaders/gold.gdshader")
 
 ## Seconds it takes to run from the start to the gift.
 @export var run_time: float = 2.5
@@ -24,6 +28,9 @@ signal escaped
 @export var hits_to_kill: int = 4
 ## How far back each hit knocks him, in pixels.
 @export var knockback: float = 25.0
+## A rare golden Santa. Main shows a special effect when one is killed.
+## Set it before adding him to the scene.
+@export var is_gold: bool = false
 
 enum State { RUNNING, FLEEING, DYING }
 
@@ -44,6 +51,10 @@ func start(from_x: float, to_x: float) -> void:
 
 func _ready() -> void:
 	sprite.play("run")
+	if is_gold:
+		var mat := ShaderMaterial.new()
+		mat.shader = GOLD_SHADER
+		sprite.material = mat
 
 func _process(delta: float) -> void:
 	if not Globals.playing or state == State.DYING:
@@ -95,5 +106,7 @@ func _die() -> void:
 
 func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event.is_action_pressed("leftMouseButton"):
+		if state != State.DYING:  # he can be hit while running off with the gift too
+			hit_landed.emit(event.position)
 		hit(Globals.get_click_damage())
 		get_viewport().set_input_as_handled()
