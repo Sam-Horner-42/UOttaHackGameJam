@@ -192,7 +192,10 @@ func next_gift() -> void:
 		push_error("No gifts found in %s" % Globals.GIFTS_FOLDER)
 		return
 	current_gift = GIFT_SCENE.instantiate()
-	current_gift.gift = _first_gift() if gifts_dealt == 0 else _pick_gift_type()
+	# Coal first only on a fresh run, not at the start of every day
+	# (the scene reloads each day, so gifts_dealt starts at 0 again).
+	var fresh_run: bool = gifts_dealt == 0 and Globals.day == 1
+	current_gift.gift = _first_gift() if fresh_run else _pick_gift_type()
 	gifts_dealt += 1
 	current_gift.position = _gift_position()
 	current_gift.unwrapped.connect(_on_gift_unwrapped)
@@ -235,12 +238,14 @@ func _on_day_ended(day_number: int, daily_profit: float) -> void:
 	get_tree().paused = true
 	shop.open(day_number, daily_profit)
 
-## The player left the shop: carry on.
+## The player left the shop: start the new day on a clean screen by
+## reloading the whole scene, the same way Retry does. Every Santa, gift,
+## video and effect is cleared. Globals is an Autoload, so it survives the
+## reload: the day number and the items bought in the shop carry over, and
+## [method Globals.start_next_day] has already reset profits and warmth.
 func _on_day_started(_day_number: int) -> void:
 	get_tree().paused = false
-	# If a Santa is on his way in, re-roll the wait so the new day's pace applies now.
-	if not santa_timer.is_stopped():
-		_queue_next_santa()
+	get_tree().reload_current_scene()
 
 ## A bomb went off: every Santa on screen dies, and a stolen gift comes back.
 func _on_bomb_used() -> void:

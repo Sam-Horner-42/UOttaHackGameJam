@@ -81,11 +81,10 @@ var sample_timer: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE  # never block clicks on gifts
 	_restart()
-	Globals.day_started.connect(func(_day_number: int) -> void: _restart())
 
 ## Clears the history and fills the whole window with the current value,
-## so a flat line shows. Used at the start of the game and of each day,
-## since profits go back to their starting value every morning.
+## so a flat line shows. (The scene reloads every new day, so this also
+## gives each day a fresh graph.)
 func _restart() -> void:
 	history.clear()
 	sample_timer = 0.0

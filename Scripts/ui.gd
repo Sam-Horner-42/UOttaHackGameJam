@@ -59,8 +59,7 @@ func _ready() -> void:
 
 	_make_item_bar()
 	Globals.items_changed.connect(_refresh_items)
-	Globals.day_started.connect(func(_day_number: int) -> void: _refresh_items())  # Gun turns on
-	_refresh_items()
+	_refresh_items()  # the scene reloads each new day, so this also shows a bought Gun
 
 ## Builds the item bar in the top-right corner.
 func _make_item_bar() -> void:
