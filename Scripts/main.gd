@@ -16,9 +16,14 @@ const SANTA_RAMP_PER_DAY := 0.3
 const SANTA_DELAY_FLOOR := 1.0
 ## Where Santa starts running, as a fraction of the screen width (left edge of the table).
 const SANTA_START_X := 0.17
-## How far left of the gift's centre Santa stops to grab it, in pixels.
+## Where Santa starts when he comes from the right edge of the table.
+const SANTA_START_X_RIGHT := 0.69
+## Chance that a Santa comes from the right end of the table instead of the left.
+const SANTA_RIGHT_CHANCE := 0.5
+## How far from the gift's centre Santa stops to grab it, in pixels.
 const SANTA_GRAB_OFFSET := 90.0
-## Where a stolen gift sits relative to the Santa carrying it, in pixels.
+## Where a stolen gift sits relative to the Santa carrying it, in pixels,
+## for a Santa running right. It's mirrored for one running left.
 const CARRY_OFFSET := Vector2(45, 0)
 ## How big a stolen gift looks while Santa carries it (0.45 = 45% size).
 const CARRY_SCALE := 0.45
@@ -98,7 +103,10 @@ func _spawn_santa() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var gift_pos := _gift_position()
 	santa.position.y = gift_pos.y
-	santa.start(screen.x * SANTA_START_X, gift_pos.x - SANTA_GRAB_OFFSET)
+	if randf() < SANTA_RIGHT_CHANCE:
+		santa.start(screen.x * SANTA_START_X_RIGHT, gift_pos.x + SANTA_GRAB_OFFSET)
+	else:
+		santa.start(screen.x * SANTA_START_X, gift_pos.x - SANTA_GRAB_OFFSET)
 	santa.is_gold = randf() < GOLD_SANTA_CHANCE
 	santa.reached_gift.connect(_on_santa_reached_gift.bind(santa))
 	santa.killed.connect(_on_santa_killed.bind(santa))
@@ -134,7 +142,7 @@ func _on_santa_reached_gift(santa: Santa) -> void:
 	ui.set_buttons_enabled(false)
 	current_gift.input_pickable = false  # clicks should hit Santa, not open the gift
 	current_gift.reparent(santa)
-	current_gift.position = CARRY_OFFSET
+	current_gift.position = CARRY_OFFSET * Vector2(santa.direction, 1.0)  # in front of him
 	current_gift.scale = Vector2.ONE * CARRY_SCALE
 
 ## Santa died. If he had the gift, it goes back on the table.

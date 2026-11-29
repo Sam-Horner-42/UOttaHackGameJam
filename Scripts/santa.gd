@@ -4,7 +4,8 @@ extends Area2D
 ##
 ## [method start] sets where he runs from and to. If he gets there he emits
 ## [signal reached_gift] (Main hands him the gift to carry) and keeps running
-## off the right side of the screen, then emits [signal escaped].
+## the same way off the screen, then emits [signal escaped]. He can come from
+## either end of the table: [member direction] says which way he's running.
 ## Clicking him [member hits_to_kill] times kills him, either on the way to
 ## the gift or while he's running off with it.
 ## He doesn't change any game values himself. Main decides what happens.
@@ -41,16 +42,20 @@ var speed: float = 0.0
 var target_x: float = 0.0
 var hits: int = 0
 var flash_tween: Tween
+## 1 when running right (came from the left), -1 when running left.
+var direction: float = 1.0
 
 ## Places Santa at [param from_x] and makes him reach [param to_x]
 ## in [member run_time] seconds.
 func start(from_x: float, to_x: float) -> void:
 	position.x = from_x
 	target_x = to_x
+	direction = -1.0 if to_x < from_x else 1.0
 	speed = absf(to_x - from_x) / run_time
 
 func _ready() -> void:
 	sprite.play("run")
+	sprite.flip_h = direction < 0  # the art faces right, so mirror it when running left
 	if is_gold:
 		var mat := ShaderMaterial.new()
 		mat.shader = GOLD_SHADER
@@ -61,13 +66,14 @@ func _process(delta: float) -> void:
 		sprite.pause()  # freeze in place when the game is over
 		return
 	sprite.play("run")
-	position.x += speed * delta
+	position.x += speed * direction * delta
 
-	if state == State.RUNNING and position.x >= target_x:
+	# "Past the target" in whichever direction he's running.
+	if state == State.RUNNING and (position.x - target_x) * direction >= 0.0:
 		state = State.FLEEING
 		speed *= flee_speed_scale  # makes a run for it with the gift
 		reached_gift.emit()
-	elif state == State.FLEEING and position.x > get_viewport_rect().size.x + 200:
+	elif state == State.FLEEING and (position.x > get_viewport_rect().size.x + 200 or position.x < -200):
 		escaped.emit()
 		queue_free()  # off screen, done
 
@@ -78,7 +84,7 @@ func hit(damage: int = 1) -> void:
 	if state == State.DYING:
 		return
 	hits += damage
-	position.x -= knockback
+	position.x -= knockback * direction  # pushed back the way he came
 	if flash_tween:
 		flash_tween.kill()
 	sprite.modulate = Color(4, 4, 4)  # values above 1 make him glow white
@@ -101,7 +107,7 @@ func _die() -> void:
 	sprite.pause()
 	var tw := create_tween().set_parallel()
 	tw.tween_property(self, "modulate:a", 0.0, 0.4)
-	tw.tween_property(self, "rotation", deg_to_rad(-80), 0.4)  # topples over
+	tw.tween_property(self, "rotation", deg_to_rad(-80) * direction, 0.4)  # topples over backwards
 	tw.chain().tween_callback(queue_free)
 
 func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
