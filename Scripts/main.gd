@@ -12,6 +12,19 @@ const SANTA_DELAY_MAX := 9.0
 const SANTA_START_X := 0.17
 ## How far left of the gift's centre Santa stops to grab it, in pixels.
 const SANTA_GRAB_OFFSET := 90.0
+## Chance that a Santa is a golden one (0.15 = 15%).
+const GOLD_SANTA_CHANCE := 0.15
+
+## Green screen videos. One plays full screen when a golden Santa dies.
+const GOLD_KILL_VIDEOS: Array[VideoStream] = [
+	preload("res://Assets/Videos/mlg_overlay_1.ogv"),
+	preload("res://Assets/Videos/mlg_overlay_2.ogv"),
+]
+## Green screen hitmarker, played where each click lands on a Santa.
+const HITMARKER_VIDEO := preload("res://Assets/Videos/hitmarker.ogv")
+## How big the hitmarker video is drawn. The video is 640x360 with the
+## mark in the middle, so this is 3/4 size.
+const HITMARKER_SIZE := Vector2(480, 270)
 
 @onready var ui: CanvasLayer = $UI
 @onready var game_over: CanvasLayer = $GameOver
@@ -24,6 +37,9 @@ var current_gift: Gift
 var rng := RandomNumberGenerator.new()
 ## Counts down to the next Santa.
 var santa_timer := Timer.new()
+## Layer for hitmarkers and the gold Santa videos: above everything,
+## including the crosshair (layer 20), which would otherwise hide the hitmarker.
+var effects_layer := CanvasLayer.new()
 
 func _ready() -> void:
 	gift_types = Globals.get_all_gifts()
@@ -36,6 +52,9 @@ func _ready() -> void:
 	get_viewport().physics_object_picking_sort = true
 	get_viewport().physics_object_picking_first_only = true
 	next_gift()
+
+	effects_layer.layer = 25
+	add_child(effects_layer)
 
 	santa_timer.one_shot = true
 	santa_timer.timeout.connect(_spawn_santa)
@@ -55,9 +74,26 @@ func _spawn_santa() -> void:
 	var gift_pos := _gift_position()
 	santa.position.y = gift_pos.y
 	santa.start(screen.x * SANTA_START_X, gift_pos.x - SANTA_GRAB_OFFSET)
+	santa.is_gold = randf() < GOLD_SANTA_CHANCE
 	santa.reached_gift.connect(_on_santa_reached_gift)
 	santa.killed.connect(_queue_next_santa)
+	santa.hit_landed.connect(_show_hitmarker)
+	if santa.is_gold:
+		santa.killed.connect(_play_gold_kill_video)
 	add_child(santa)
+
+## Plays the hitmarker video centred on [param at].
+func _show_hitmarker(at: Vector2) -> void:
+	var video := GreenScreenVideo.create(HITMARKER_VIDEO)
+	video.size = HITMARKER_SIZE
+	video.position = at - HITMARKER_SIZE / 2
+	effects_layer.add_child(video)
+
+## Covers the screen with one of the gold Santa videos.
+func _play_gold_kill_video() -> void:
+	var video := GreenScreenVideo.create(GOLD_KILL_VIDEOS.pick_random())
+	video.size = get_viewport().get_visible_rect().size
+	effects_layer.add_child(video)
 
 ## Santa got there first: he takes whatever gift is on the table.
 func _on_santa_reached_gift() -> void:
