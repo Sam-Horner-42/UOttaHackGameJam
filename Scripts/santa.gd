@@ -3,17 +3,23 @@ extends Area2D
 ## A thief Santa who runs along the table toward the gift.
 ##
 ## [method start] sets where he runs from and to. If he gets there he emits
-## [signal reached_gift] and keeps running off the right side of the screen.
-## Clicking him [member hits_to_kill] times kills him first.
+## [signal reached_gift] (Main hands him the gift to carry) and keeps running
+## off the right side of the screen, then emits [signal escaped].
+## Clicking him [member hits_to_kill] times kills him, either on the way to
+## the gift or while he's running off with it.
 ## He doesn't change any game values himself. Main decides what happens.
 
 ## Emitted once when Santa reaches the gift.
 signal reached_gift
-## Emitted once when Santa has been clicked enough times.
+## Emitted once when Santa has been clicked enough times (or bombed).
 signal killed
+## Emitted once when Santa runs off the screen after taking the gift.
+signal escaped
 
 ## Seconds it takes to run from the start to the gift.
-@export var run_time: float = 4.0
+@export var run_time: float = 2.5
+## How much faster he runs once he has the gift (2.5 = two and a half times as fast).
+@export var flee_speed_scale: float = 2.5
 ## Clicks needed to kill him.
 @export var hits_to_kill: int = 4
 ## How far back each hit knocks him, in pixels.
@@ -48,15 +54,19 @@ func _process(delta: float) -> void:
 
 	if state == State.RUNNING and position.x >= target_x:
 		state = State.FLEEING
+		speed *= flee_speed_scale  # makes a run for it with the gift
 		reached_gift.emit()
 	elif state == State.FLEEING and position.x > get_viewport_rect().size.x + 200:
+		escaped.emit()
 		queue_free()  # off screen, done
 
-## Takes one hit: flashes, gets knocked back, and dies on the last hit.
-func hit() -> void:
-	if state != State.RUNNING:
-		return  # can't hurt him once he has the gift or is already dying
-	hits += 1
+## Takes a hit worth [param damage] hits (more with the Gun): flashes,
+## gets knocked back, and dies once he's taken [member hits_to_kill].
+## Works while he's running off with the gift too, so the player can get it back.
+func hit(damage: int = 1) -> void:
+	if state == State.DYING:
+		return
+	hits += damage
 	position.x -= knockback
 	if flash_tween:
 		flash_tween.kill()
@@ -65,6 +75,11 @@ func hit() -> void:
 	flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.15)
 
 	if hits >= hits_to_kill:
+		_die()
+
+## Kills him straight away (e.g. a Bomb), even if he's running off with the gift.
+func kill() -> void:
+	if state != State.DYING:
 		_die()
 
 func _die() -> void:
@@ -80,5 +95,5 @@ func _die() -> void:
 
 func _input_event(_viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
 	if event.is_action_pressed("leftMouseButton"):
-		hit()
+		hit(Globals.get_click_damage())
 		get_viewport().set_input_as_handled()

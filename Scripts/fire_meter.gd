@@ -48,6 +48,12 @@ const GLOW_TEXTURE_SIZE := 128
 ## How much bigger the fire pops when something is burned.
 @export var pop_scale: float = 1.15
 
+@export_group("Sound")
+## Played each time a gift is burned. Leave empty for no sound.
+@export var burn_sound: AudioStream = preload("res://Assets/Sounds/fire_sound.mp3")
+## Volume of the burn sound in decibels. 0 = as recorded, negative = quieter.
+@export_range(-40.0, 12.0, 0.5) var burn_volume_db: float = 0.0
+
 @export_group("Glow")
 ## Colour of the warm glow behind the fire. Alpha sets how bright it is at full warmth.
 @export var glow_color := Color(1.0, 0.55, 0.15, 0.7)
@@ -110,6 +116,8 @@ var number_label: Label
 var glow_boost: float = 0.0
 ## Seconds since the game started, used for flicker and pulses.
 var time: float = 0.0
+## Plays [member burn_sound]. Made in code.
+var burn_player: AudioStreamPlayer
 
 func _ready() -> void:
 	frame_size = sprite_sheet.get_size() / Vector2(columns, rows)
@@ -133,6 +141,9 @@ func _ready() -> void:
 
 	base_scale = scale
 	pivot_offset = Vector2(frame_size.x / 2, frame_size.y)  # pop from the bottom middle
+
+	burn_player = AudioStreamPlayer.new()
+	add_child(burn_player, false, INTERNAL_MODE_BACK)
 
 	Globals.warmth_changed.connect(_on_warmth_changed)
 	Globals.gift_burned.connect(_on_gift_burned)
@@ -277,6 +288,11 @@ func _update_tint(amount: float) -> void:
 	tint_progress = cold_tint.lerp(Color.WHITE, t)
 
 func _on_gift_burned(_gift: GiftData) -> void:
+	if burn_sound:
+		burn_player.stream = burn_sound
+		burn_player.volume_db = burn_volume_db
+		burn_player.play()  # restarts it if a burn comes while it's still playing
+
 	flaring = true
 	frame = flare_frames.x
 	frame_progress = 0.0

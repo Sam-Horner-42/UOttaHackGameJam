@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GiftData" format=3]
+
+[ext_resource type="Script" uid="uid://cqnadxu31f7x0" path="res://Scripts/gift_data.gd" id="1_data"]
+[ext_resource type="Texture2D" path="res://Assets/Yoyo.png" id="2_yoyo"]
+
+[resource]
+script = ExtResource("1_data")
+name = "yoyo"
+texture = ExtResource("2_yoyo")
+value = 30
+warmth = 3.0
+metadata/_custom_type_script = "uid://cqnadxu31f7x0"

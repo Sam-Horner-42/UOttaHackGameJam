@@ -59,6 +59,16 @@ extends Control
 ## Space kept on the left for the grid line values.
 @export var axis_width: float = 40.0
 
+@export_group("Title")
+## Heading shown across the top of the graph. Leave empty for no title.
+@export var title_text: String = "Scrooge's Profits"
+## Font for the title. Leave empty for the default font.
+@export var title_font: Font = preload("res://Fonts/ChristmasCandy-G3xey.ttf")
+## Text size of the title.
+@export var title_font_size: int = 26
+## Colour of the title.
+@export var title_color: Color = Color.WHITE
+
 @export_group("Layout")
 ## Empty space around the edges so the arrowhead isn't cut off.
 @export var padding: float = 16.0
@@ -94,8 +104,9 @@ func _draw() -> void:
 	var value_range := _get_range()
 	var area := _get_area()
 
-	# Drawn back to front: background, grid, zero line, profit line, numbers.
+	# Drawn back to front: background, title, grid, zero line, profit line, numbers.
 	draw_rect(Rect2(Vector2.ZERO, size), background_color)
+	_draw_title()
 	_draw_grid(area, value_range, _get_grid_step(value_range))
 
 	# Dashed line at 0: above it is safe, below it is losing.
@@ -131,11 +142,32 @@ func _is_going_up() -> bool:
 	var steps_back := clampi(roundi(trend_time / sample_interval), 1, history.size())
 	return Globals.profits >= history[history.size() - steps_back]
 
-## The part of the control the graph is drawn in, inside the padding
-## and to the right of the grid line values.
+## The part of the control the graph is drawn in: inside the padding,
+## below the title, and to the right of the grid line values.
 func _get_area() -> Rect2:
 	var left := padding + (axis_width if show_axis_numbers else 0.0)
-	return Rect2(left, padding, size.x - left - padding, size.y - padding * 2.0)
+	var top := padding + _title_height()
+	return Rect2(left, top, size.x - left - padding, size.y - top - padding)
+
+func _get_title_font() -> Font:
+	return title_font if title_font else get_theme_default_font()
+
+## Height the title takes up at the top, or 0 if there's no title.
+func _title_height() -> float:
+	if title_text.is_empty():
+		return 0.0
+	return _get_title_font().get_height(title_font_size)
+
+## Draws [member title_text] centred across the top, with a dark outline.
+func _draw_title() -> void:
+	if title_text.is_empty():
+		return
+	var font := _get_title_font()
+	var pos := Vector2(0.0, padding * 0.5 + font.get_ascent(title_font_size))
+	draw_string_outline(font, pos, title_text, HORIZONTAL_ALIGNMENT_CENTER, size.x,
+			title_font_size, 6, Color.BLACK)
+	draw_string(font, pos, title_text, HORIZONTAL_ALIGNMENT_CENTER, size.x,
+			title_font_size, title_color)
 
 ## Returns the lowest (x) and highest (y) values the graph shows.
 ## Always covers $0 to twice the starting profits, so profits start in the

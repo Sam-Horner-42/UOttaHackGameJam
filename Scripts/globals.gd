@@ -13,8 +13,19 @@ signal warmth_changed(amount: float)
 signal froze
 ## Emitted when the player throws [param gift] into the fire.
 signal gift_burned(gift: GiftData)
+## Emitted when the player sends [param gift] along and Scrooge earns its value.
+signal gift_sent(gift: GiftData)
 ## Emitted when [member profits] drops to 0 or below.
 signal bankrupt
+## Emitted when the day's time runs out. [param daily_profit] is how much
+## profits went up (or down, if negative) since the day started.
+signal day_ended(day_number: int, daily_profit: float)
+## Emitted when a new day starts, after the shop.
+signal day_started(day_number: int)
+## Emitted when the player's items change (bought, used, or worn off).
+signal items_changed
+## Emitted when the player sets off a bomb. Main kills every Santa.
+signal bomb_used
 
 ## What Scrooge's profits start at.
 const STARTING_PROFITS := 100.0
@@ -29,6 +40,14 @@ const MAX_WARMTH := 100.0
 const SEND_WARMTH_COST := 10.0
 ## The folder where gift data files (.tres) are saved.
 const GIFTS_FOLDER := "res://Gifts/"
+## How long one day lasts, in seconds. The shop opens at the end of each day.
+const DAY_LENGTH := 30.0
+## What the Gun costs in the shop, taken from Scrooge's profits.
+const GUN_PRICE := 50.0
+## What one Bomb costs in the shop, taken from Scrooge's profits.
+const BOMB_PRICE := 30.0
+## How many hits each click on Santa counts as while the Gun is active.
+const GUN_DAMAGE := 2
 
 
 ## Scrooge's profits. The game ends if they reach 0.
@@ -54,6 +73,24 @@ var warmth: float = MAX_WARMTH:
 ## profits stop draining.
 var playing: bool = true
 
+## Which day it is, starting at 1.
+var day: int = 1
+## Seconds left in the current day.
+var day_time_left: float = DAY_LENGTH
+## [code]false[/code] between the end of a day and the start of the next.
+var day_running: bool = true
+## Profits when the current day started, for working out the daily profit.
+var day_start_profits: float = STARTING_PROFITS
+## Money Scrooge made today from sent gifts.
+var day_earned: float = 0.0
+## Money Scrooge lost today: the constant drain, burned gifts and Santa thefts.
+## (Shop purchases don't count.)
+var day_lost: float = 0.0
+## Whether the Gun is active. Bought in the shop, it lasts for the next day.
+var gun_active: bool = false
+## How many bombs the player has. Bought in the shop, kept until used.
+var bombs: int = 0
+
 func _process(delta: float) -> void:
 	if not playing:
 		return
@@ -61,15 +98,77 @@ func _process(delta: float) -> void:
 		warmth -= COLD_RATE * delta
 	if profits > 0.0:
 		profits -= PROFIT_DECAY_RATE * delta
+		day_lost += PROFIT_DECAY_RATE * delta
+	if day_running:
+		day_time_left -= delta
+		if day_time_left <= 0.0:
+			_end_day()
+
+## Ends the day: the Gun wears off and [signal day_ended] tells Main to open the shop.
+func _end_day() -> void:
+	day_running = false
+	day_time_left = 0.0
+	gun_active = false
+	items_changed.emit()
+	day_ended.emit(day, profits - day_start_profits)
+
+## Starts the next day. Called when the player leaves the shop.
+func start_next_day() -> void:
+	day += 1
+	day_time_left = DAY_LENGTH
+	day_start_profits = profits
+	day_earned = 0.0
+	day_lost = 0.0
+	day_running = true
+	day_started.emit(day)
+
+## Whether Scrooge can pay [param price] and still have some profit left.
+func can_afford(price: float) -> bool:
+	return profits - price > 0.0
+
+## Buys the Gun for the next day. Returns [code]false[/code] if it's already
+## bought or Scrooge can't afford it.
+func buy_gun() -> bool:
+	if gun_active or not can_afford(GUN_PRICE):
+		return false
+	profits -= GUN_PRICE
+	gun_active = true
+	items_changed.emit()
+	return true
+
+## Buys one Bomb. Returns [code]false[/code] if Scrooge can't afford it.
+func buy_bomb() -> bool:
+	if not can_afford(BOMB_PRICE):
+		return false
+	profits -= BOMB_PRICE
+	bombs += 1
+	items_changed.emit()
+	return true
+
+## Sets off a bomb if the player has one. Returns [code]false[/code] if not.
+func use_bomb() -> bool:
+	if bombs <= 0 or not playing:
+		return false
+	bombs -= 1
+	items_changed.emit()
+	bomb_used.emit()
+	return true
+
+## How many hits one click on Santa counts as right now.
+func get_click_damage() -> int:
+	return GUN_DAMAGE if gun_active else 1
 
 ## Sends [param gift] along: Scrooge earns its value, the player loses warmth.
 func send_gift(gift: GiftData) -> void:
 	profits += gift.value
+	day_earned += gift.value
 	warmth -= SEND_WARMTH_COST
+	gift_sent.emit(gift)
 
 ## Burns [param gift]: Scrooge loses its value, the player gains its warmth.
 func burn_gift(gift: GiftData) -> void:
 	profits -= gift.value
+	day_lost += gift.value
 	warmth += gift.warmth
 	gift_burned.emit(gift)
 
@@ -77,6 +176,7 @@ func burn_gift(gift: GiftData) -> void:
 ## player loses its warmth.
 func santa_steal(gift: GiftData) -> void:
 	profits -= gift.value
+	day_lost += gift.value
 	warmth -= gift.warmth
 
 ## Returns the [GiftData] saved as [code]res://Gifts/<gift_name>.tres[/code],
@@ -105,3 +205,12 @@ func reset() -> void:
 	profits = STARTING_PROFITS
 	warmth = MAX_WARMTH
 	playing = true
+	day = 1
+	day_time_left = DAY_LENGTH
+	day_running = true
+	day_start_profits = STARTING_PROFITS
+	day_earned = 0.0
+	day_lost = 0.0
+	gun_active = false
+	bombs = 0
+	get_tree().paused = false  # in case the game ended while paused
