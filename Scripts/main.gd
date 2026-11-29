@@ -37,6 +37,8 @@ const HITMARKER_VIDEO := preload("res://Assets/Videos/hitmarker.ogv")
 ## How big the hitmarker video is drawn. The video is 640x360 with the
 ## mark in the middle, so this is 3/4 size.
 const HITMARKER_SIZE := Vector2(480, 270)
+## Green screen explosion that fills the screen when a bomb goes off.
+const BOMB_EXPLOSION_VIDEO := preload("res://Assets/Videos/bomb_explosion.ogv")
 
 @onready var ui: CanvasLayer = $UI
 @onready var game_over: CanvasLayer = $GameOver
@@ -115,7 +117,11 @@ func _show_hitmarker(at: Vector2) -> void:
 
 ## Covers the screen with one of the gold Santa videos.
 func _play_gold_kill_video() -> void:
-	var video := GreenScreenVideo.create(GOLD_KILL_VIDEOS.pick_random())
+	_play_full_screen_video(GOLD_KILL_VIDEOS.pick_random())
+
+## Plays a green screen [param stream] over the whole screen.
+func _play_full_screen_video(stream: VideoStream) -> void:
+	var video := GreenScreenVideo.create(stream)
 	video.size = get_viewport().get_visible_rect().size
 	effects_layer.add_child(video)
 
@@ -232,6 +238,7 @@ func _on_bomb_used() -> void:
 	for child in get_children():
 		if child is Santa:
 			child.kill()
+	_play_full_screen_video(BOMB_EXPLOSION_VIDEO)
 
 func _on_froze() -> void:
 	_end_game("You ran out of warmth!")
