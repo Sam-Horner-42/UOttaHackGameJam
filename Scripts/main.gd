@@ -7,8 +7,8 @@ const GIFT_SCENE := preload("res://Scenes/gift.tscn")
 const SANTA_SCENE := preload("res://Scenes/santa.tscn")
 
 ## Shortest and longest wait before the next Santa shows up on day 1, in seconds.
-const SANTA_DELAY_MIN := 5.0
-const SANTA_DELAY_MAX := 9.0
+const SANTA_DELAY_MIN := 2.5
+const SANTA_DELAY_MAX := 4.5
 ## How much faster Santas come each day. 0.3 = each day the wait is divided
 ## by 30% more (day 2 waits ÷1.3, day 3 ÷1.6, day 4 ÷1.9...).
 const SANTA_RAMP_PER_DAY := 0.3
@@ -114,6 +114,7 @@ func _spawn_santa() -> void:
 	santa.hit_landed.connect(_show_hitmarker)
 	if santa.is_gold:
 		santa.killed.connect(_play_gold_kill_video)
+		santa.killed.connect(Globals.gold_santa_killed)  # worth money
 	add_child(santa)
 
 ## Plays the hitmarker video centred on [param at].

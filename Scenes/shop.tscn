@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://Scripts/shop.gd" id="1_shop"]
-[ext_resource type="FontFile" uid="uid://dc8atdx78s0yq" path="res://Fonts/ChristmasCandy-G3xey.ttf" id="2_font"]
+[ext_resource type="FontFile" uid="uid://b34v1eskt2eym" path="res://Fonts/rockwell-extra-bold-regular-4_ufonts.com.ttf" id="2_font"]
 [ext_resource type="Texture2D" uid="uid://dw4quww1s22ta" path="res://Assets/Gun.png" id="3_gun"]
 [ext_resource type="Texture2D" path="res://Assets/ChristmasBomb.png" id="4_bomb"]
 

@@ -63,9 +63,9 @@ extends Control
 ## Heading shown across the top of the graph. Leave empty for no title.
 @export var title_text: String = "Scrooge's Profits"
 ## Font for the title. Leave empty for the default font.
-@export var title_font: Font = preload("res://Fonts/ChristmasCandy-G3xey.ttf")
+@export var title_font: Font = preload("res://Fonts/rockwell-extra-bold-regular-4_ufonts.com.ttf")
 ## Text size of the title.
-@export var title_font_size: int = 26
+@export var title_font_size: int = 20
 ## Colour of the title.
 @export var title_color: Color = Color.WHITE
 
@@ -80,9 +80,18 @@ var sample_timer: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE  # never block clicks on gifts
-	# Fill the whole window with the starting value, so a flat line shows at first.
+	_restart()
+	Globals.day_started.connect(func(_day_number: int) -> void: _restart())
+
+## Clears the history and fills the whole window with the current value,
+## so a flat line shows. Used at the start of the game and of each day,
+## since profits go back to their starting value every morning.
+func _restart() -> void:
+	history.clear()
+	sample_timer = 0.0
 	for i in _max_points():
 		history.append(Globals.profits)
+	queue_redraw()
 
 func _process(delta: float) -> void:
 	if not Globals.playing:

@@ -67,12 +67,12 @@ func _make_item_bar() -> void:
 	var bar := HBoxContainer.new()
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_theme_constant_override("separation", 12)
-	# Pinned to the top-right corner just under the day timer, growing to the left as items appear.
+	# Pinned to the top-right corner, growing to the left as items appear.
 	bar.anchor_left = 1.0
 	bar.anchor_right = 1.0
 	bar.offset_left = -24.0
 	bar.offset_right = -24.0
-	bar.offset_top = day_timer.offset_bottom + 8.0
+	bar.offset_top = 16.0
 	bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(bar)
 
