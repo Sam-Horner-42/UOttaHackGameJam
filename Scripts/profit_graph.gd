@@ -1,20 +1,31 @@
 class_name ProfitGraph
 extends Control
-## Draws Scrooge's profits as a line graph that ends in an arrow,
+## Draws Scrooge's profits as a scrolling line graph that ends in an arrow,
 ## like a stock chart, over a grid with dollar values on the left.
 ## A dashed line marks 0, the cutoff for losing.
-## Redraws whenever Globals.profits_changed fires.
+##
+## Profits drain every frame, so instead of recording each change the graph
+## records a point every [member sample_interval] seconds and shows the last
+## [member time_window] seconds, with now at the right edge. A sent gift
+## shows as a jump up, followed by the slide back down.
+
+@export_group("Time")
+## How many seconds of history the graph shows. Older values scroll off the left.
+@export var time_window: float = 15.0
+## How often a point is recorded, in seconds. Smaller = smoother line.
+@export var sample_interval: float = 0.2
+## The arrow is green if profits are higher than they were this many
+## seconds ago, and red if they're lower.
+@export var trend_time: float = 1.0
 
 @export_group("Line")
-## How many past values are shown. Older values scroll off the left.
-@export var max_points: int = 10
 ## Thickness of the profit line.
 @export var line_width: float = 8.0
 ## Length of the arrowhead.
 @export var arrow_size: float = 24.0
-## Colour when the last change went up.
+## Colour while profits are rising.
 @export var up_color: Color = Color(0.2, 0.8, 0.3)
-## Colour when the last change went down.
+## Colour while profits are falling.
 @export var down_color: Color = Color(0.9, 0.2, 0.2)
 ## Colour of the dashed line at 0.
 @export var zero_line_color: Color = Color(1, 1, 1, 0.8)
@@ -52,22 +63,32 @@ extends Control
 ## Empty space around the edges so the arrowhead isn't cut off.
 @export var padding: float = 16.0
 
-## Past profit values, oldest first. Only actual changes are recorded.
-var history: Array[int] = []
+## Recorded profit values, oldest first, one every [member sample_interval].
+var history: Array[float] = []
+## Time since the newest recorded point. Used to scroll smoothly between points.
+var sample_timer: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE  # never block clicks on gifts
-	# Start with two equal points so a flat arrow shows before anything happens.
-	history = [Globals.profits, Globals.profits]
-	Globals.profits_changed.connect(_on_profits_changed)
+	# Fill the whole window with the starting value, so a flat line shows at first.
+	for i in _max_points():
+		history.append(Globals.profits)
 
-func _on_profits_changed(amount: int) -> void:
-	if amount == history[-1]:
-		return  # e.g. coal worth $0: nothing changed, so don't add a flat step
-	history.append(amount)
-	if history.size() > max_points:
+func _process(delta: float) -> void:
+	if not Globals.playing:
+		return  # freeze the graph once the game ends
+	sample_timer += delta
+	while sample_timer >= sample_interval:
+		sample_timer -= sample_interval
+		history.append(Globals.profits)
+	while history.size() > _max_points():
 		history.pop_front()
 	queue_redraw()
+
+## How many recorded points fit in [member time_window], plus one that is
+## partly scrolled off the left edge.
+func _max_points() -> int:
+	return maxi(2, ceili(time_window / maxf(sample_interval, 0.01)) + 2)
 
 func _draw() -> void:
 	var value_range := _get_range()
@@ -83,20 +104,32 @@ func _draw() -> void:
 			zero_line_color, 3.0, 10.0)
 
 	var points := _get_points(value_range, area)
-	var going_up := history[-1] >= history[-2]
+	var going_up := _is_going_up()
 	var color := up_color if going_up else down_color
 
-	# Stop the line just inside the arrowhead so it ends cleanly in the point.
+	# Aim the arrow along the line over roughly its own length, so it points
+	# the way the line is heading instead of jittering between tiny steps.
 	var tip := points[-1]
-	var dir := (tip - points[-2]).normalized()
-	var pull_back := minf(arrow_size * 0.5, tip.distance_to(points[-2]))
-	points[-1] = tip - dir * pull_back
+	var back_index := points.size() - 2
+	while back_index > 0 and tip.distance_to(points[back_index]) < arrow_size:
+		back_index -= 1
+	var dir := (tip - points[back_index]).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.RIGHT
+
+	# Stop the line just inside the arrowhead so it ends cleanly in the point.
+	points[-1] = tip - dir * arrow_size * 0.5
 
 	draw_polyline(points, color, line_width, true)
 	_draw_arrowhead(tip, dir, color)
 
 	if show_current_value:
 		_draw_current_value(tip, going_up, color)
+
+## Whether profits are higher now than [member trend_time] seconds ago.
+func _is_going_up() -> bool:
+	var steps_back := clampi(roundi(trend_time / sample_interval), 1, history.size())
+	return Globals.profits >= history[history.size() - steps_back]
 
 ## The part of the control the graph is drawn in, inside the padding
 ## and to the right of the grid line values.
@@ -109,8 +142,8 @@ func _get_area() -> Rect2:
 ## middle with the zero line at the bottom. Grows if profits go outside that.
 func _get_range() -> Vector2:
 	var step := maxf(grid_value_step, 1.0)
-	var lowest := minf(float(history.min()), 0.0)
-	var highest := maxf(float(history.max()), Globals.STARTING_PROFITS * 2.0)
+	var lowest := minf(minf(float(history.min()), Globals.profits), 0.0)
+	var highest := maxf(maxf(float(history.max()), Globals.profits), Globals.STARTING_PROFITS * 2.0)
 	# Round outwards to whole grid steps so the top and bottom land on grid lines.
 	lowest = floorf(lowest / step) * step
 	highest = ceilf(highest / step) * step
@@ -157,7 +190,7 @@ func _draw_grid(area: Rect2, value_range: Vector2, step: float) -> void:
 ## below it when falling, so it doesn't sit on top of the line.
 func _draw_current_value(tip: Vector2, going_up: bool, color: Color) -> void:
 	var font := get_theme_default_font()
-	var text := "$%d" % history[-1]
+	var text := "$%d" % int(Globals.profits)
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, current_value_font_size)
 	var gap := arrow_size * 0.6
 
@@ -181,13 +214,24 @@ func _value_to_y(value: float, value_range: Vector2, area: Rect2) -> float:
 	var t := (value - value_range.x) / (value_range.y - value_range.x)  # 0 = bottom, 1 = top
 	return area.end.y - t * area.size.y
 
-## Converts the profit history into positions spread across the full
-## width of [param area], oldest on the left and newest on the right.
+## Converts the history into positions by age: now (the live profit value)
+## at the right edge of [param area], older points further left. The oldest
+## segment is cut off at the left edge so the line never pokes out.
 func _get_points(value_range: Vector2, area: Rect2) -> PackedVector2Array:
-	var step := area.size.x / (history.size() - 1)
+	var px_per_second := area.size.x / time_window
 	var points := PackedVector2Array()
+	var newest := history.size() - 1
 	for i in history.size():
-		points.append(Vector2(area.position.x + i * step, _value_to_y(history[i], value_range, area)))
+		var age := (newest - i) * sample_interval + sample_timer
+		points.append(Vector2(area.end.x - age * px_per_second, _value_to_y(history[i], value_range, area)))
+	points.append(Vector2(area.end.x, _value_to_y(Globals.profits, value_range, area)))
+
+	# Drop points fully off the left edge, then cut the first segment at the edge.
+	while points.size() > 2 and points[1].x <= area.position.x:
+		points.remove_at(0)
+	if points[0].x < area.position.x:
+		var t := (area.position.x - points[0].x) / (points[1].x - points[0].x)
+		points[0] = points[0].lerp(points[1], t)
 	return points
 
 ## Draws a triangle with its point at [param tip], facing [param dir].

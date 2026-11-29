@@ -6,7 +6,7 @@ extends Node
 ## looking up gifts.
 
 ## Emitted when [member profits] changes.
-signal profits_changed(amount: int)
+signal profits_changed(amount: float)
 ## Emitted when [member warmth] changes.
 signal warmth_changed(amount: float)
 ## Emitted once when [member warmth] reaches 0.
@@ -17,7 +17,10 @@ signal gift_burned(gift: GiftData)
 signal bankrupt
 
 ## What Scrooge's profits start at.
-const STARTING_PROFITS := 100
+const STARTING_PROFITS := 100.0
+## How much profit Scrooge loses per second while the player hasn't decided.
+## Keeps the player moving: sending gifts is the only way to push it back up.
+const PROFIT_DECAY_RATE := 6.0
 ## How much warmth is lost per second.
 const COLD_RATE := 2.0
 ## The highest warmth can go.
@@ -29,7 +32,7 @@ const GIFTS_FOLDER := "res://Gifts/"
 
 
 ## Scrooge's profits. The game ends if they reach 0.
-var profits: int = STARTING_PROFITS:
+var profits: float = STARTING_PROFITS:
 	set(value):
 		profits = value
 		profits_changed.emit(profits)
@@ -41,16 +44,23 @@ var warmth: float = MAX_WARMTH:
 	set(value):
 		warmth = clampf(value, 0.0, MAX_WARMTH)
 		warmth_changed.emit(warmth)
-		# main.gd's _end_game() sets playing to false, so froze stops after the first time.
+		# Checking playing makes sure froze only fires once: the game over
+		# handler sets playing to false. (Setting it here would make that
+		# handler think the game had already ended and skip the game over screen.)
 		if warmth == 0.0 and playing:
 			froze.emit()
 
-## Set to [code]false[/code] in menus or after freezing so warmth stops draining.
+## Set to [code]false[/code] in menus or after the game ends, so warmth and
+## profits stop draining.
 var playing: bool = true
 
 func _process(delta: float) -> void:
-	if playing and warmth > 0.0:
+	if not playing:
+		return
+	if warmth > 0.0:
 		warmth -= COLD_RATE * delta
+	if profits > 0.0:
+		profits -= PROFIT_DECAY_RATE * delta
 
 ## Sends [param gift] along: Scrooge earns its value, the player loses warmth.
 func send_gift(gift: GiftData) -> void:
